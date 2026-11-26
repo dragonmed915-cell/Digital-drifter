@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DIGITAL DRIFTER — تجربة رقمية سينمائية وهولوغرافية</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM & COLOR TOKENS (HYPER LIGHT / HOLOGRAPHIC DRIFTER)
+       ========================================================================= */
+    :root {
+      --bg-void: #04050a;
+      --bg-deep-navy: #070d1f;
+      --bg-abyss-cyan: #0b1c36;
+      --holo-violet-dark: #1d0c38;
+      --holo-violet-mid: #4c1d95;
+      --holo-violet-glow: #7c3aed;
+      --pink-electric: #ff2a85;
+      --pink-hot: #ff4da6;
+      --pink-soft: rgba(255, 42, 133, 0.22);
+      --cyan-bright: #22d3ee;
+      --cyan-glow: rgba(34, 211, 238, 0.35);
+      --text-ice: #eef6ff;
+      --text-muted: #9bb0cc;
+      --glass-surface: rgba(13, 18, 42, 0.62);
+      --glass-border: rgba(124, 58, 237, 0.45);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 9px;
+      --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-ar: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Kufi Arabic", "Cairo", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(11, 28, 54, 0.85) 0%, transparent 55%),
+        radial-gradient(circle at 82% 78%, rgba(29, 12, 56, 0.75) 0%, transparent 58%),
+        linear-gradient(165deg, #04050a 0%, #070e22 52%, #050814 100%);
+      color: var(--text-ice);
+      font-family: var(--font-ar);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Desktop custom cursor support */
+    @media (hover: hover) and (pointer: fine) {
+      body.custom-cursor-active,
+      body.custom-cursor-active a,
+      body.custom-cursor-active button,
+      body.custom-cursor-active input,
+      body.custom-cursor-active select {
+        cursor: none !important;
+      }
+    }
+
+    /* Respect reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.08ms !important;
+      }
+    }
+
+    body.reduced-motion *,
+    body.reduced-motion *::before,
+    body.reduced-motion *::after {
+      animation-play-state: paused !important;
+    }
+
+    /* =========================================================================
+       2. AMBIENT CANVAS & SUBTLE PIXEL / GRID LAYERS
+       ========================================================================= */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-fog {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 45% at 28% 35%, rgba(34, 211, 238, 0.055), transparent 70%),
+        radial-gradient(ellipse 65% 50% at 72% 60%, rgba(255, 42, 133, 0.05), transparent 72%);
+      mix-blend-mode: screen;
+    }
+
+    .pixel-scanline-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.11;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(34, 211, 238, 0.14) 0px,
+        rgba(34, 211, 238, 0.14) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    /* =========================================================================
+       3. TOP AUDIO & SYSTEM CONTROL BAR
+       ========================================================================= */
+    .top-system-bar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(6, 10, 24, 0.72);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.18);
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: var(--cyan-bright);
+    }
+
+    .brand-pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--pink-electric);
+      box-shadow: 0 0 10px var(--pink-electric);
+      transform: rotate(45deg);
+      animation: pulseDiamond 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseDiamond {
+      0%, 100% { transform: rotate(45deg) scale(1); opacity: 1; }
+      50% { transform: rotate(45deg) scale(1.35); opacity: 0.65; }
+    }
+
+    .audio-controls-cluster {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sys-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      background: rgba(29, 12, 56, 0.55);
+      color: var(--text-ice);
+      font-family: var(--font-ar);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.22s var(--transition-smooth);
+    }
+
+    .sys-btn:hover,
+    .sys-btn.active {
+      border-color: var(--pink-electric);
+      background: rgba(255, 42, 133, 0.22);
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
+      color: #ffffff;
+    }
+
+    .sys-btn.cyan-mode.active {
+      border-color: var(--cyan-bright);
+      background: rgba(34, 211, 238, 0.18);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.32);
+    }
+
+    .volume-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      background: rgba(7, 13, 31, 0.68);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .volume-control input[type="range"] {
+      width: 74px;
+      accent-color: var(--pink-electric);
+    }
+
+    /* =========================================================================
+       4. MAIN STAGE LAYOUT (DESKTOP CINEMATIC & MOBILE ADAPTIVE)
+       ========================================================================= */
+    .drifter-stage {
+      position: relative;
+      z-index: 10;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+      min-height: calc(100vh - 58px);
+      display: block;
+    }
+
+    .stage-grid {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+    }
+
+    .phone-column {
+      display: table-cell;
+      width: 410px;
+      vertical-align: top;
+      padding-left: 24px;
+      transition: width 0.55s var(--transition-smooth);
+    }
+
+    .holo-column {
+      display: table-cell;
+      vertical-align: top;
+      padding-right: 8px;
+    }
+
+    /* When a section is open on desktop, phone glides smoothly to the side */
+    .drifter-stage.has-active-projection .phone-column {
+      width: 356px;
+    }
+
+    /* =========================================================================
+       5. 3D HOLOGRAPHIC SMARTPHONE & ELECTRIC PINK OS MENU
+       ========================================================================= */
+    .phone-wrapper {
+      position: relative;
+      perspective: 1300px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px 0;
+    }
+
+    .phone-rig {
+      position: relative;
+      width: 312px;
+      height: 616px;
+      transform-style: preserve-3d;
+      transform: rotateY(var(--tilt-y, -6deg)) rotateX(var(--tilt-x, 3deg)) translateZ(var(--phone-z, 0px));
+      transition: transform 0.6s var(--transition-smooth), filter 0.4s ease;
+      animation: phoneFloat 6.5s ease-in-out infinite;
+    }
+
+    .drifter-stage.has-active-projection .phone-rig {
+      --tilt-y: 14deg;
+      --tilt-x: 4deg;
+      --phone-z: 24px;
+    }
+
+    @keyframes phoneFloat {
+      0%, 100% {
+        margin-top: 0px;
+      }
+      50% {
+        margin-top: -11px;
+      }
+    }
+
+    /* Grounded light shadow beneath floating device */
+    .phone-shadow {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      width: 230px;
+      height: 28px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.52), rgba(34, 211, 238, 0.16) 55%, transparent 75%);
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    /* Outer dark-violet LED / holographic chassis */
+    .phone-chassis {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 38px;
+      padding: 11px;
+      background: linear-gradient(145deg, #27104a 0%, #120826 48%, #0d1b38 100%);
+      border: 2px solid rgba(34, 211, 238, 0.58);
+      box-shadow:
+        0 0 0 1px rgba(255, 42, 133, 0.35),
+        0 0 28px rgba(124, 58, 237, 0.55),
+        0 0 54px rgba(34, 211, 238, 0.22),
+        inset 0 0 24px rgba(124, 58, 237, 0.45);
+    }
+
+    /* Pixel notch accents along top & bottom edges */
+    .phone-chassis::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 84px;
+      height: 6px;
+      background:
+        linear-gradient(90deg,
+          var(--cyan-bright) 0 12px,
+          transparent 12px 18px,
+          var(--pink-electric) 18px 66px,
+          transparent 66px 72px,
+          var(--cyan-bright) 72px 84px
+        );
+      box-shadow: 0 0 10px var(--cyan-bright);
+      z-index: 6;
+    }
+
+    .phone-chassis::after {
+      content: "";
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--pink-electric) 0 6px,
+        transparent 6px 10px,
+        var(--cyan-bright) 10px 16px
+      );
+      opacity: 0.85;
+    }
+
+    /* Semi-transparent glass screen with inner glow */
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 29px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(255, 42, 133, 0.16), transparent 60%),
+        linear-gradient(180deg, rgba(13, 8, 30, 0.88) 0%, rgba(7, 15, 36, 0.82) 100%);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      padding: 36px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Diagonal glass reflection streak */
+    .phone-glass-glare {
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(
+        118deg,
+        transparent 34%,
+        rgba(34, 211, 238, 0.08) 44%,
+        rgba(255, 255, 255, 0.07) 47%,
+        transparent 56%
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .os-header {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(34, 211, 238, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .os-title {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      color: var(--cyan-bright);
+      text-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+    }
+
+    .os-subtitle {
+      font-size: 0.72rem;
+      color: var(--pink-hot);
+      margin-top: 2px;
+    }
+
+    /* Electric pink menu list inside phone */
+    .pink-menu-list {
+      position: relative;
+      z-index: 4;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .pink-menu-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 42, 133, 0.1);
+      border: 1px solid rgba(255, 42, 133, 0.42);
+      color: #ffd6e8;
+      font-family: var(--font-ar);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: right;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.24s var(--transition-smooth), background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .pink-menu-btn .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pink-menu-btn .geo-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .pink-menu-btn .en-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--cyan-bright);
+      opacity: 0.85;
+    }
+
+    .pink-menu-btn:hover {
+      transform: translateX(-4px);
+      background: rgba(255, 42, 133, 0.22);
+      border-color: var(--pink-electric);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.45), inset 0 0 10px rgba(34, 211, 238, 0.2);
+      color: #ffffff;
+    }
+
+    .pink-menu-btn.is-active {
+      background: linear-gradient(90deg, rgba(255, 42, 133, 0.34), rgba(124, 58, 237, 0.28));
+      border-color: var(--pink-electric);
+      box-shadow:
+        0 0 22px rgba(255, 42, 133, 0.65),
+        0 0 8px rgba(34, 211, 238, 0.45);
+      color: #ffffff;
+    }
+
+    .pink-menu-btn.is-active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 4px;
+      background: var(--cyan-bright);
+      box-shadow: 0 0 10px var(--cyan-bright);
+    }
+
+    .os-footer {
+      position: relative;
+      z-index: 4;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(124, 58, 237, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       6. HOLOGRAPHIC PIXEL BRAND LOGO ("DIGITAL DRIFTER")
+       ========================================================================= */
+    .holo-brand-header {
+      position: relative;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(125deg, rgba(29, 12, 56, 0.45), rgba(11, 28, 54, 0.35));
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      overflow: hidden;
+    }
+
+    .brand-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 88px;
+    }
+
+    #pixel-logo-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Accessible crisp headline overlay for screen readers & instant legibility */
+    .sr-brand-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .logo-interactive-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pulse-trigger-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--cyan-bright);
+      font-size: 0.76rem;
+      font-family: var(--font-ar);
+      transition: all 0.2s ease;
+    }
+
+    .pulse-trigger-btn:hover {
+      background: rgba(255, 42, 133, 0.22);
+      border-color: var(--pink-electric);
+      color: #fff;
+    }
+
+    /* =========================================================================
+       7. HOLOGRAPHIC PROJECTION SCREEN & EXPANDABLE SUB-DRAWER
+       ========================================================================= */
+    .holo-projection-panel {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background: var(--glass-surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(34, 211, 238, 0.36);
+      box-shadow:
+        0 0 36px rgba(124, 58, 237, 0.28),
+        inset 0 0 28px rgba(34, 211, 238, 0.08);
+      padding: 22px;
+      min-height: 460px;
+      transform-origin: right center;
+      animation: holoMaterialize 0.48s var(--transition-smooth) both;
+    }
+
+    @keyframes holoMaterialize {
+      0% {
+        opacity: 0;
+        transform: translateX(18px) scale(0.975);
+        filter: blur(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* Corner holographic brackets */
+    .holo-projection-panel::before,
+    .holo-projection-panel::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: var(--pink-electric);
+      pointer-events: none;
+    }
+
+    .holo-projection-panel::before {
+      top: -1px;
+      right: -1px;
+      border-top: 2px solid var(--cyan-bright);
+      border-right: 2px solid var(--cyan-bright);
+      border-top-right-radius: var(--radius-lg);
+    }
+
+    .holo-projection-panel::after {
+      bottom: -1px;
+      left: -1px;
+      border-bottom: 2px solid var(--pink-electric);
+      border-left: 2px solid var(--pink-electric);
+      border-bottom-left-radius: var(--radius-lg);
+    }
+
+    .projection-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(124, 58, 237, 0.35);
+    }
+
+    .section-heading-group h2 {
+      font-size: 1.42rem;
+      color: var(--text-ice);
+      text-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+    }
+
+    .section-heading-group p {
+      font-size: 0.85rem;
+      color: var(--cyan-bright);
+      font-family: var(--font-mono);
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      background: rgba(255, 42, 133, 0.14);
+      color: #ffd8e8;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: var(--font-ar);
+      transition: all 0.2s ease;
+    }
+
+    .action-chip:hover {
+      background: rgba(255, 42, 133, 0.32);
+      border-color: var(--pink-electric);
+      color: #fff;
+    }
+
+    /* Brief initial holographic node list before expansion */
+    .holo-brief-nodes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .holo-node-btn {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(18, 12, 42, 0.72);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      text-align: right;
+      color: var(--text-ice);
+      transition: all 0.24s var(--transition-smooth);
+    }
+
+    .holo-node-btn:hover,
+    .holo-node-btn.selected {
+      border-color: var(--pink-electric);
+      background: rgba(255, 42, 133, 0.16);
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .node-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--cyan-bright);
+      margin-bottom: 3px;
+    }
+
+    .node-title {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    /* Expanded full content container */
+    .expanded-content-shell {
+      display: none;
+      padding-top: 8px;
+      animation: expandReveal 0.38s var(--transition-smooth) both;
+    }
+
+    .expanded-content-shell.is-expanded {
+      display: block;
+    }
+
+    @keyframes expandReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scaleY(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scaleY(1);
+      }
+    }
+
+    /* =========================================================================
+       8. DOMAIN CARDS, GRIDS, FILTERS, STORE & CREATOR STUDIO
+       ========================================================================= */
+    .info-banner {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(76, 29, 149, 0.35), rgba(11, 28, 54, 0.45));
+      border: 1px solid rgba(124, 58, 237, 0.5);
+      margin-bottom: 16px;
+    }
+
+    .info-banner h3 {
+      color: var(--pink-hot);
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .holo-card {
+      padding: 15px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 14, 34, 0.78);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .holo-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--pink-electric);
+      box-shadow: 0 8px 24px rgba(255, 42, 133, 0.18);
+    }
+
+    .holo-card-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan-bright);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .holo-card h4 {
+      font-size: 1rem;
+      color: var(--text-ice);
+      margin-bottom: 6px;
+    }
+
+    .holo-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .price-tag {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--pink-hot);
+      font-size: 0.92rem;
+    }
+
+    .mini-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--text-ice);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: var(--font-ar);
+      transition: all 0.2s ease;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 42, 133, 0.28);
+      border-color: var(--pink-electric);
+    }
+
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .holo-search-input {
+      flex: 1 1 200px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: rgba(5, 10, 24, 0.82);
+      color: var(--text-ice);
+      font-family: var(--font-ar);
+      font-size: 0.86rem;
+    }
+
+    .holo-search-input:focus {
+      outline: none;
+      border-color: var(--pink-electric);
+      box-shadow: 0 0 12px rgba(255, 42, 133, 0.3);
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(124, 58, 237, 0.45);
+      background: rgba(29, 12, 56, 0.45);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-family: var(--font-ar);
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill.active,
+    .filter-pill:hover {
+      background: rgba(255, 42, 133, 0.24);
+      border-color: var(--pink-electric);
+      color: #ffffff;
+    }
+
+    .studio-form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .studio-status-pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 42, 133, 0.18);
+      color: #ff99c8;
+      border: 1px solid rgba(255, 42, 133, 0.4);
+    }
+
+    /* =========================================================================
+       9. CUSTOM CURSOR (DESKTOP ONLY)
+       ========================================================================= */
+    .custom-cursor-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      body.custom-cursor-active .custom-cursor-layer {
+        display: block;
+      }
+    }
+
+    .cursor-dot {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pink-electric);
+      box-shadow: 0 0 10px var(--pink-electric), 0 0 18px var(--cyan-bright);
+      transform: translate(-50%, -50%);
+      transition: width 0.16s ease, height 0.16s ease;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--cyan-bright);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.45), inset 0 0 8px rgba(255, 42, 133, 0.25);
+      transform: translate(-50%, -50%) scale(1);
+      transition: width 0.2s var(--transition-smooth), height 0.2s var(--transition-smooth), border-color 0.2s ease, transform 0.18s ease;
+    }
+
+    .cursor-ring.is-hovering {
+      width: 42px;
+      height: 42px;
+      border-color: var(--pink-electric);
+    }
+
+    .cursor-ring.is-clicking {
+      transform: translate(-50%, -50%) scale(0.72);
+    }
+
+    .cursor-ripple {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--pink-electric);
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0.95;
+      animation: rippleOut 0.48s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      to {
+        transform: translate(-50%, -50%) scale(3.1);
+        opacity: 0;
+      }
+    }
+
+    /* =========================================================================
+       10. MOBILE RESPONSIVE EXPERIENCE (< 900px)
+       ========================================================================= */
+    @media (max-width: 900px) {
+      .stage-grid,
+      .phone-column,
+      .holo-column {
+        display: block;
+        width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .phone-rig {
+        width: 264px;
+        height: 492px;
+        transform: none !important;
+        animation: phoneFloatMobile 7s ease-in-out infinite;
+      }
+
+      @keyframes phoneFloatMobile {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+
+      .phone-chassis {
+        border-radius: 30px;
+        padding: 8px;
+      }
+
+      .phone-screen {
+        border-radius: 23px;
+        padding: 28px 10px 12px;
+      }
+
+      .pink-menu-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+      }
+
+      .pink-menu-btn {
+        padding: 10px 9px;
+        font-size: 0.82rem;
+        min-height: 46px;
+      }
+
+      .pink-menu-btn .en-sub {
+        display: none;
+      }
+
+      .holo-projection-panel {
+        margin-top: 18px;
+        padding: 16px;
+        min-height: 340px;
+      }
+
+      .brand-canvas-wrap {
+        height: 68px;
+      }
+    }
+  </style>
+</head>
+<body class="custom-cursor-active">
+  <!-- Ambient Starfield, Grid & Pixel Particles -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-fog" aria-hidden="true"></div>
+  <div class="pixel-scanline-overlay" aria-hidden="true"></div>
+
+  <!-- Desktop Custom Cursor Layer -->
+  <div class="custom-cursor-layer" id="custom-cursor" aria-hidden="true">
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+  </div>
+
+  <!-- Top Control Bar: Original Ambient Synth Music + Separate SFX + Mute + Motion -->
+  <header class="top-system-bar" role="banner">
+    <div class="brand-tag">
+      <span class="brand-pulse-dot" aria-hidden="true"></span>
+      <span>DIGITAL DRIFTER // HOLO-OS v4.2</span>
+    </div>
+
+    <div class="audio-controls-cluster" role="group" aria-label="التحكم بالصوت والحركة">
+      <button type="button" class="sys-btn" id="btn-toggle-music" aria-pressed="false">
+        <span id="music-icon">▶</span>
+        <span id="music-label">تشغيل الموسيقى</span>
+      </button>
+
+      <label class="volume-control" for="music-volume">
+        <span>مستوى الموسيقى</span>
+        <input type="range" id="music-volume" min="0" max="100" value="28" />
+      </label>
+
+      <button type="button" class="sys-btn cyan-mode active" id="btn-toggle-sfx" aria-pressed="true">
+        <span>المؤثرات الصوتية: مفعّلة</span>
+      </button>
+
+      <button type="button" class="sys-btn" id="btn-mute-all" aria-pressed="false">
+        <span>كتم الكل</span>
+      </button>
+
+      <button type="button" class="sys-btn cyan-mode" id="btn-toggle-motion" aria-pressed="false">
+        <span>تقليل الحركة</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="drifter-stage has-active-projection" id="drifter-stage">
+    <div class="stage-grid">
+      <!-- 3D Holographic Smartphone Column -->
+      <aside class="phone-column" aria-label="الهاتف الهولوغرافي وقوائم التنقل">
+        <div class="phone-wrapper" id="phone-wrapper">
+          <div class="phone-rig" id="phone-rig">
+            <div class="phone-chassis">
+              <div class="phone-screen">
+                <div class="phone-glass-glare" aria-hidden="true"></div>
+
+                <div class="os-header">
+                  <div class="os-title">DRIFTER-DECK // OS</div>
+                  <div class="os-subtitle">اختر وحدة للعرض الهولوغرافي</div>
+                </div>
+
+                <ul class="pink-menu-list" id="pink-menu-list">
+                  <li>
+                    <button type="button" class="pink-menu-btn is-active" data-section="home">
+                      <span class="menu-left">
+                        <svg class="geo-icon" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8">
+                          <polygon points="12,3 21,9 18,20 6,20 3,9" />
+                          <circle cx="12" cy="12" r="2.5" fill="#ff2a85" stroke="none" />
+                        </svg>
+                        <span>الرئيسية</span>
+                      </span>
+                      <span class="en-sub">HOME</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="pink-menu-btn" data-section="portfolio">
+                      <span class="menu-left">
+                        <svg class="geo-icon" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8">
+                          <rect x="3" y="4" width="8" height="7" />
+                          <rect x="13" y="4" width="8" height="7" />
+                          <rect x="3" y="13" width="18" height="7" />
+                        </svg>
+                        <span>معرض الأعمال</span>
+                      </span>
+                      <span class="en-sub">PORTFOLIO</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="pink-menu-btn" data-section="store">
+                      <span class="menu-left">
+                        <svg class="geo-icon" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8">
+                          <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" />
+                          <line x1="12" y1="8" x2="12" y2="16" stroke="#ff2a85" />
+                          <line x1="8" y1="12" x2="16" y2="12" stroke="#ff2a85" />
+                        </svg>
+                        <span>المتجر</span>
+                      </span>
+                      <span class="en-sub">STORE</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="pink-menu-btn" data-section="tools">
+                      <span class="menu-left">
+                        <svg class="geo-icon" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8">
+                          <circle cx="12" cy="12" r="7" stroke-dasharray="4 3" />
+                          <polygon points="12,7 16,14 8,14" fill="#ff2a85" stroke="none" />
+                        </svg>
+                        <span>Tool Station</span>
+                      </span>
+                      <span class="en-sub">TOOLS</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="pink-menu-btn" data-section="memberships">
+                      <span class="menu-left">
+                        <svg class="geo-icon" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8">
+                          <polygon points="12,2 15,9 22,9 16.5,13.5 18.5,21 12,16.8 5.5,21 7.5,13.5 2,9 9,9" />
+                        </svg>
+                        <span>Memberships</span>
+                      </span>
+                      <span class="en-sub">ACCESS</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="pink-menu-btn" data-section="studio">
+                      <span class="menu-left">
+                        <svg class="geo-icon" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8">
+                          <rect x="4" y="4" width="16" height="16" rx="2" />
+                          <polyline points="8,14 11,10 14,13 17,9" stroke="#ff2a85" />
+                        </svg>
+                        <span>Creator Studio</span>
+                      </span>
+                      <span class="en-sub">STUDIO</span>
+                    </button>
+                  </li>
+                </ul>
+
+                <div class="os-footer">
+                  <span>LINK: ACTIVE</span>
+                  <span id="active-section-indicator">HOME</span>
+                </div>
+              </div>
+            </div>
+            <div class="phone-shadow" aria-hidden="true"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Holographic Pixel Logo + Projection Display Column -->
+      <section class="holo-column" aria-label="الشاشة الهولوغرافية التفاعلية">
+        <!-- Pixel-Particle Holographic DIGITAL DRIFTER Logo -->
+        <div class="holo-brand-header" id="holo-brand-header">
+          <h1 class="sr-brand-title">DIGITAL DRIFTER</h1>
+          <div class="brand-canvas-wrap">
+            <canvas id="pixel-logo-canvas"></canvas>
+          </div>
+          <div class="logo-interactive-bar">
+            <span>حرك المؤشر أو اضغط على الشعار لتشتيت البكسلات وإعادة تجميعها</span>
+            <button type="button" class="pulse-trigger-btn" id="btn-scatter-logo">نبضة بكسلات هولوغرافية</button>
+          </div>
+        </div>
+
+        <!-- Holographic Projection Screen -->
+        <div class="holo-projection-panel" id="holo-projection-panel">
+          <div class="projection-topbar">
+            <div class="section-heading-group">
+              <h2 id="projection-title">الرئيسية — هوية DIGITAL DRIFTER</h2>
+              <p id="projection-code">HOLOGRAPHIC PROJECTION // NODE: 01-IDENTITY</p>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="action-chip" id="btn-toggle-expand" aria-expanded="true">
+                طي / توسيع المحتوى
+              </button>
+              <button type="button" class="action-chip" id="btn-close-projection">
+                إغلاق الشاشة
+              </button>
+            </div>
+          </div>
+
+          <!-- Initial Condensed Holographic Nodes -->
+          <div class="holo-brief-nodes" id="holo-brief-nodes"></div>
+
+          <!-- Expanded Rich Interactive Content -->
+          <div class="expanded-content-shell is-expanded" id="expanded-content-shell"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /* =========================================================================
+       CORE STATE & DATA STORE (PRESERVING ALL SECTIONS & INTERACTIVE FEATURES)
+       ========================================================================= */
+    const DRIFTER_DATA = {
+      sections: {
+        home: {
+          title: "الرئيسية — هوية DIGITAL DRIFTER",
+          code: "HOLOGRAPHIC PROJECTION // NODE: 01-IDENTITY",
+          enTag: "HOME",
+          briefNodes: [
+            { id: "identity", kicker: "01 // IDENTITY", label: "تعريف المنصة ورسالتها" },
+            { id: "discover", kicker: "02 // DISCOVERY", label: "ما الذي يمكنك اكتشافه" },
+            { id: "latest", kicker: "03 // LATEST WORKS", label: "أحدث المشاريع والأعمال" },
+            { id: "founder", kicker: "04 // FOUNDER & WARP", label: "المؤسس والانتقال السريع" }
+          ],
+          introTitle: "DIGITAL DRIFTER — بوابة العوالم الرقمية التفاعلية",
+          introBody:
+            "منصة إبداعية وتقنية تجمع بين التصميم السينمائي المستقبلي، التجارب التفاعلية ثلاثية الأبعاد، والأدوات الرقمية للمبدعين. رسالتنا تحويل الواجهات الجامدة إلى فضاءات حية تنبض بالضوء والعمق والغموض.",
+          highlights: [
+            {
+              badge: "اكتشاف",
+              title: "تجارب بصرية وصوتية أصلية",
+              desc: "استكشف مشاهد هولوغرافية، تصاميم واجهات مستقبلية، ومقطوعات موسيقية إلكترونية مولّدة حياً.",
+              actionLabel: "الذهاب إلى معرض الأعمال",
+              targetSection: "portfolio"
+            },
+            {
+              badge: "أحدث الأعمال",
+              title: "إصدارات Hyper-Holo & Synth Kits",
+              desc: "نماذج واجهات ثلاثية الأبعاد، حزم مؤثرات بصرية، ومنظومة إدارة مشاريع مدمجة داخل المتصفح.",
+              actionLabel: "استعراض المتجر",
+              targetSection: "store"
+            },
+            {
+              badge: "المؤسس والرؤية",
+              title: "رؤية مستقلة تمزج الفن بالهندسة",
+              desc: "أسّس DIGITAL DRIFTER شغفٌ ببناء عوالم رقمية تمنح المستخدم شعوراً بالاستكشاف والاندماج دون ضوضاء بصرية.",
+              actionLabel: "فتح Creator Studio",
+              targetSection: "studio"
+            }
+          ]
+        },
+        portfolio: {
+          title: "معرض الأعمال — المشاريع الهولوغرافية",
+          code: "HOLOGRAPHIC PROJECTION // NODE: 02-PORTFOLIO",
+          enTag: "PORTFOLIO",
+          briefNodes: [
+            { id: "all", kicker: "FILTER // ALL", label: "جميع المشاريع (4)" },
+            { id: "3d", kicker: "FILTER // 3D-UI", label: "واجهات ثلاثية الأبعاد" },
+            { id: "audio", kicker: "FILTER // AUDIO-LAB", label: "مختبر الصوت والسينث" },
+            { id: "world", kicker: "FILTER // WORLD-BUILD", label: "بناء العوالم التفاعلية" }
+          ],
+          projects: [
+            {
+              id: "p1",
+              title: "محرك الهولوغرام DRIFT-X",
+              category: "3d",
+              catLabel: "واجهات 3D",
+              desc: "نظام عرض تفاعلي يعتمد على العمق والانعكاسات الزجاجية والانتقالات الضوئية بين الوحدات."
+            },
+            {
+              id: "p2",
+              title: "أطلس الأفق المظلم — Dark Synth Suite",
+              category: "audio",
+              catLabel: "صوت وسينث",
+              desc: "طبقات صوتية إلكترونية هادئة ومشبّعة بالغموض مع تصاعد ديناميكي حسب حالة التنقل."
+            },
+            {
+              id: "p3",
+              title: "مدينة البكسلات الغامضة",
+              category: "world",
+              catLabel: "عوالم تفاعلية",
+              desc: "مشهد استكشافي يجمع دقة Pixel Art مع إضاءة سماوية وبنفسجية ناعمة."
+            },
+            {
+              id: "p4",
+              title: "مصفوفة القوائم النيون",
+              category: "3d",
+              catLabel: "واجهات 3D",
+              desc: "نظام قوائم وردية متجاوبة يتوسع تدريجياً لإظهار الطبقات التفصيلية للمشروع."
+            }
+          ]
+        },
+        store: {
+          title: "المتجر الرقمي — المنتجات وحالات الوصول",
+          code: "HOLOGRAPHIC PROJECTION // NODE: 03-STORE",
+          enTag: "STORE",
+          briefNodes: [
+            { id: "packs", kicker: "DIGITAL ASSETS", label: "حزم الواجهات والبكسلات" },
+            { id: "synths", kicker: "SOUND BANKS", label: "مكتبات الصوت السينمائي" },
+            { id: "access", kicker: "ACCESS STATUS", label: "حالات التحميل والوصول" }
+          ],
+          products: [
+            {
+              name: "حزمة واجهة DRIFTER HUD PRO",
+              badge: "متاح فوراً",
+              price: "$29",
+              desc: "مكونات CSS وJS قابلة للتخصيص مع مؤثرات إسقاط هولوغرافي ووضع تقليل الحركة."
+            },
+            {
+              name: "مجموعة نغمات Ambient & Dark Synth",
+              badge: "ترخيص إبداعي",
+              price: "$19",
+              desc: "طبقات Ambient Electronic وPads فضائية مع إيقاعات متقطعة مناسبة للمشاريع الرقمية."
+            },
+            {
+              name: "أطلس البكسلات والجزيئات v2",
+              badge: "إصدار محدود",
+              price: "$24",
+              desc: "أنظمة جزيئات وتشكيل حروف بالبكسلات متوافقة مع الشاشات عالية الدقة."
+            }
+          ]
+        },
+        tools: {
+          title: "Tool Station — مركز الأدوات والخدمات الرقمية",
+          code: "HOLOGRAPHIC PROJECTION // NODE: 04-TOOL-STATION",
+          enTag: "TOOLS",
+          briefNodes: [
+            { id: "palette", kicker: "COLOR LAB", label: "مختبر لوحة الألوان الهولوغرافية" },
+            { id: "bpm", kicker: "PULSE GENERATOR", label: "حاسبة إيقاع وتردد المشهد" },
+            { id: "diag", kicker: "SYSTEM DIAGNOSTIC", label: "فحص أداء الواجهة والصوت" }
+          ],
+          activeTool: "palette"
+        },
+        memberships: {
+          title: "Memberships — خطط العضوية والمزايا",
+          code: "HOLOGRAPHIC PROJECTION // NODE: 05-MEMBERSHIPS",
+          enTag: "MEMBERSHIPS",
+          briefNodes: [
+            { id: "drifter", kicker: "TIER 01", label: "عضوية Drifter الأساسية" },
+            { id: "holo-pro", kicker: "TIER 02", label: "عضوية Holo Architect" },
+            { id: "syndicate", kicker: "TIER 03", label: "عضوية Syndicate الكاملة" }
+          ],
+          tiers: [
+            {
+              name: "Drifter Pass",
+              badge: "مستكشف",
+              price: "$9 / شهر",
+              desc: "وصول إلى التحديثات الشهرية، معاينة المشاريع الجديدة، ومجموعة أدوات أساسية."
+            },
+            {
+              name: "Holo Architect",
+              badge: "الأكثر طلباً",
+              price: "$22 / شهر",
+              desc: "يشمل ملفات المشاريع المتقدمة، حزم الصوت الأصلية، وأولوية في Creator Studio."
+            },
+            {
+              name: "Syndicate Core",
+              badge: "احترافي",
+              price: "$45 / شهر",
+              desc: "وصول كامل لجميع الأدوات والإصدارات المستقبلية مع دعم فني وتخصيص متقدم."
+            }
+          ]
+        },
+        studio: {
+          title: "Creator Studio — إدارة المشاريع الحية",
+          code: "HOLOGRAPHIC PROJECTION // NODE: 06-CREATOR-STUDIO",
+          enTag: "STUDIO",
+          briefNodes: [
+            { id: "projects", kicker: "ACTIVE BOARD", label: "لوحة المشاريع قيد التنفيذ" },
+            { id: "create", kicker: "NEW ENTRY", label: "إضافة مشروع جديد فوراً" },
+            { id: "pipeline", kicker: "STATE ENGINE", label: "تحديث حالة التقدم" }
+          ]
+        }
+      }
+    };
+
+    const appState = {
+      currentSection: "home",
+      isPanelOpen: true,
+      isExpanded: true,
+      selectedBriefId: null,
+      portfolioFilter: "all",
+      portfolioSearch: "",
+      musicPlaying: false,
+      musicVolume: 0.28,
+      sfxEnabled: true,
+      mutedAll: false,
+      reducedMotion: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      studioProjects: [
+        { id: "st-1", name: "مشهد البوابة السماوية", track: "3D & Hologram", status: "قيد التطوير" },
+        { id: "st-2", name: "مقطوعة نبض الليل البنفسجي", track: "Ambient Synth", status: "مراجعة نهائية" },
+        { id: "st-3", name: "واجهة الخريطة التفاعلية", track: "Interactive UI", status: "جاهز للنشر" }
+      ],
+      simTemp: 112,
+      simDensity: 64
+    };
+
+    /* =========================================================================
+       ORIGINAL WEB AUDIO SYNTHESIZER (AMBIENT ELECTRONIC + DARK SYNTHWAVE + SFX)
+       ========================================================================= */
+    class DrifterAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.musicBus = null;
+        this.sfxBus = null;
+        this.masterGain = null;
+        this.padOscA = null;
+        this.padOscB = null;
+        this.padFilter = null;
+        this.arpTimer = null;
+        this.stepIndex = 0;
+        this.sectionTension = 0;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = appState.mutedAll ? 0 : 1;
+          this.masterGain.connect(this.ctx.destination);
+
+          this.musicBus = this.ctx.createGain();
+          this.musicBus.gain.value = appState.mutedAll ? 0 : appState.musicVolume * 0.42;
+          this.musicBus.connect(this.masterGain);
+
+          this.sfxBus = this.ctx.createGain();
+          this.sfxBus.gain.value = (appState.mutedAll || !appState.sfxEnabled) ? 0 : 0.34;
+          this.sfxBus.connect(this.masterGain);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      syncGains() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.setTargetAtTime(appState.mutedAll ? 0 : 1, now, 0.04);
+        this.musicBus.gain.setTargetAtTime(
+          appState.mutedAll ? 0 : appState.musicVolume * 0.42,
+          now,
+          0.08
+        );
+        this.sfxBus.gain.setTargetAtTime(
+          (appState.mutedAll || !appState.sfxEnabled) ? 0 : 0.34,
+          now,
+          0.04
+        );
+      }
+
+      startMusic(tensionLevel = 0) {
+        this.sectionTension = tensionLevel;
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        this.syncGains();
+
+        if (!this.padOscA) {
+          const now = ctx.currentTime;
+          this.padFilter = ctx.createBiquadFilter();
+          this.padFilter.type = "lowpass";
+          this.padFilter.frequency.setValueAtTime(420 + tensionLevel * 120, now);
+          this.padFilter.Q.setValueAtTime(3.2, now);
+
+          const padGain = ctx.createGain();
+          padGain.gain.setValueAtTime(0.26, now);
+
+          // Deep atmospheric dark synth pad (D minor / mysterious exploration feel)
+          this.padOscA = ctx.createOscillator();
+          this.padOscA.type = "sawtooth";
+          this.padOscA.frequency.setValueAtTime(73.42, now); // D2
+
+          this.padOscB = ctx.createOscillator();
+          this.padOscB.type = "triangle";
+          this.padOscB.frequency.setValueAtTime(110.0, now); // A2
+
+          this.padOscA.connect(this.padFilter);
+          this.padOscB.connect(this.padFilter);
+          this.padFilter.connect(padGain);
+          padGain.connect(this.musicBus);
+
+          this.padOscA.start(now);
+          this.padOscB.start(now);
+        }
+
+        if (!this.arpTimer) {
+          // Sparse futuristic synth & soft metallic/piano-like notes
+          const scaleHz = [146.83, 174.61, 220.0, 261.63, 293.66, 349.23, 440.0];
+          this.arpTimer = setInterval(() => {
+            if (!appState.musicPlaying || appState.mutedAll || !this.ctx) return;
+            const t = this.ctx.currentTime;
+            // Subtle sparse pattern with rests for calm atmosphere
+            if (this.stepIndex % 2 === 0 || this.stepIndex % 7 === 0) {
+              const freq = scaleHz[(this.stepIndex + this.sectionTension) % scaleHz.length];
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              const isSoftBell = this.stepIndex % 4 === 0;
+
+              osc.type = isSoftBell ? "sine" : "triangle";
+              osc.frequency.setValueAtTime(freq, t);
+
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.linearRampToValueAtTime(isSoftBell ? 0.14 : 0.08, t + 0.04);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + (isSoftBell ? 1.45 : 0.75));
+
+              osc.connect(gain);
+              gain.connect(this.musicBus);
+              osc.start(t);
+              osc.stop(t + 1.5);
+            }
+
+            // Gentle low pulse every 4 steps
+            if (this.stepIndex % 4 === 0) {
+              const kick = this.ctx.createOscillator();
+              const kGain = this.ctx.createGain();
+              kick.type = "sine";
+              kick.frequency.setValueAtTime(68, t);
+              kick.frequency.exponentialRampToValueAtTime(36, t + 0.22);
+              kGain.gain.setValueAtTime(0.16, t);
+              kGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+              kick.connect(kGain);
+              kGain.connect(this.musicBus);
+              kick.start(t);
+              kick.stop(t + 0.28);
+            }
+
+            this.stepIndex = (this.stepIndex + 1) % 32;
+          }, 520);
+        }
+      }
+
+      stopMusic() {
+        if (this.arpTimer) {
+          clearInterval(this.arpTimer);
+          this.arpTimer = null;
+        }
+        if (this.padOscA) {
+          try { this.padOscA.stop(); } catch (_) {}
+          this.padOscA.disconnect();
+          this.padOscA = null;
+        }
+        if (this.padOscB) {
+          try { this.padOscB.stop(); } catch (_) {}
+          this.padOscB.disconnect();
+          this.padOscB = null;
+        }
+      }
+
+      modulateForSection(sectionIndex) {
+        this.sectionTension = sectionIndex;
+        if (this.ctx && this.padFilter) {
+          const now = this.ctx.currentTime;
+          const targetFreq = 380 + (sectionIndex % 6) * 95;
+          this.padFilter.frequency.setTargetAtTime(targetFreq, now, 0.35);
+        }
+      }
+
+      playSfx(kind) {
+        if (appState.mutedAll || !appState.sfxEnabled) return;
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        this.syncGains();
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        if (kind === "menu") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(this.sfxBus);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (kind === "slide") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(this.sfxBus);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (kind === "holoOpen") {
+          osc.type = "sawtooth";
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(320, now);
+          filter.frequency.exponentialRampToValueAtTime(1450, now + 0.25);
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.25);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.sfxBus);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (kind === "confirm") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(990, now + 0.05);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(this.sfxBus);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        } else if (kind === "close") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.2);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(this.sfxBus);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (kind === "pixel") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1174.66, now + 0.04);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(this.sfxBus);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } else {
+          // Default crisp click
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(720, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(this.sfxBus);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+      }
+    }
+
+    const audioEngine = new DrifterAudioEngine();
+
+    /* =========================================================================
+       AMBIENT CANVAS (FLOATING PARTICLES, GEOMETRIC LINES & PIXEL SPECS)
+       ========================================================================= */
+    const ambientCanvas = document.getElementById("ambient-canvas");
+    const ambCtx = ambientCanvas.getContext("2d");
+    let particles = [];
+    let pointerNorm = { x: 0.5, y: 0.5 };
+
+    function resizeAmbient() {
+      ambientCanvas.width = window.innerWidth;
+      ambientCanvas.height = window.innerHeight;
+      const count = window.innerWidth < 768 ? 34 : 68;
+      particles = Array.from({ length: count }, (_, idx) => ({
+        x: Math.random() * ambientCanvas.width,
+        y: Math.random() * ambientCanvas.height,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: (Math.random() - 0.5) * 0.28,
+        size: idx % 3 === 0 ? 3 : 2,
+        isPixel: idx % 2 === 0,
+        color: idx % 4 === 0 ? "#ff2a85" : idx % 2 === 0 ? "#22d3ee" : "#8b5cf6",
+        alpha: 0.22 + Math.random() * 0.45
+      }));
+    }
+
+    function renderAmbient() {
+      ambCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+
+      // Subtle moving geometric wireframe horizon lines
+      ambCtx.save();
+      ambCtx.strokeStyle = "rgba(34, 211, 238, 0.05)";
+      ambCtx.lineWidth = 1;
+      const offsetShift = (pointerNorm.x - 0.5) * 24;
+      for (let i = 1; i <= 5; i++) {
+        const yPos = (ambientCanvas.height / 6) * i;
+        ambCtx.beginPath();
+        ambCtx.moveTo(0, yPos);
+        ambCtx.lineTo(ambientCanvas.width, yPos + offsetShift * 0.25);
+        ambCtx.stroke();
+      }
+      ambCtx.restore();
+
+      for (const p of particles) {
+        if (!appState.reducedMotion) {
+          p.x += p.vx + (pointerNorm.x - 0.5) * 0.14;
+          p.y += p.vy + (pointerNorm.y - 0.5) * 0.14;
+          if (p.x < 0) p.x = ambientCanvas.width;
+          if (p.x > ambientCanvas.width) p.x = 0;
+          if (p.y < 0) p.y = ambientCanvas.height;
+          if (p.y > ambientCanvas.height) p.y = 0;
+        }
+
+        ambCtx.save();
+        ambCtx.globalAlpha = p.alpha;
+        ambCtx.fillStyle = p.color;
+        if (p.isPixel) {
+          ambCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        } else {
+          ambCtx.beginPath();
+          ambCtx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
+          ambCtx.fill();
+        }
+        ambCtx.restore();
+      }
+
+      requestAnimationFrame(renderAmbient);
+    }
+
+    /* =========================================================================
+       HOLOGRAPHIC PIXEL-PARTICLE LOGO ("DIGITAL DRIFTER")
+       ========================================================================= */
+    const logoCanvas = document.getElementById("pixel-logo-canvas");
+    const logoCtx = logoCanvas.getContext("2d");
+    let logoPixels = [];
+    let logoPointer = { x: -999, y: -999, active: false };
+
+    function buildLogoPixels() {
+      const rect = logoCanvas.parentElement.getBoundingClientRect();
+      logoCanvas.width = Math.max(280, Math.floor(rect.width));
+      logoCanvas.height = Math.max(64, Math.floor(rect.height));
+
+      const off = document.createElement("canvas");
+      off.width = logoCanvas.width;
+      off.height = logoCanvas.height;
+      const octx = off.getContext("2d");
+
+      const fontSize = Math.min(42, Math.max(22, Math.floor(logoCanvas.width * 0.062)));
+      octx.fillStyle = "#ffffff";
+      octx.font = `900 ${fontSize}px "Arial Black", Impact, sans-serif`;
+      octx.textAlign = "right";
+      octx.textBaseline = "middle";
+      octx.fillText("DIGITAL DRIFTER", logoCanvas.width - 14, logoCanvas.height * 0.52);
+
+      const img = octx.getImageData(0, 0, off.width, off.height).data;
+      const step = 3;
+      const nextPixels = [];
+
+      for (let y = 0; y < off.height; y += step) {
+        for (let x = 0; x < off.width; x += step) {
+          const idx = (y * off.width + x) * 4;
+          if (img[idx + 3] > 140) {
+            const huePick = (x + y) % 10;
+            const color = huePick < 4 ? "#22d3ee" : huePick < 8 ? "#a855f7" : "#ff2a85";
+            nextPixels.push({
+              tx: x,
+              ty: y,
+              x: Math.random() * logoCanvas.width,
+              y: Math.random() * logoCanvas.height,
+              vx: 0,
+              vy: 0,
+              size: 2.4,
+              color
+            });
+          }
+        }
+      }
+      logoPixels = nextPixels;
+    }
+
+    function scatterLogoPixels(strength = 11) {
+      for (const px of logoPixels) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (0.4 + Math.random()) * strength;
+        px.vx += Math.cos(angle) * speed;
+        px.vy += Math.sin(angle) * speed;
+      }
+    }
+
+    function renderLogoPixels() {
+      logoCtx.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
+
+      for (const px of logoPixels) {
+        if (appState.reducedMotion) {
+          px.x = px.tx;
+          px.y = px.ty;
+        } else {
+          if (logoPointer.active) {
+            const dx = px.x - logoPointer.x;
+            const dy = px.y - logoPointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 42 && dist > 0.1) {
+              const push = (42 - dist) / 42;
+              px.vx += (dx / dist) * push * 2.2;
+              px.vy += (dy / dist) * push * 2.2;
+            }
+          }
+
+          // Spring pull back to letterform
+          const ax = (px.tx - px.x) * 0.085;
+          const ay = (px.ty - px.y) * 0.085;
+          px.vx = (px.vx + ax) * 0.82;
+          px.vy = (px.vy + ay) * 0.82;
+          px.x += px.vx;
+          px.y += px.vy;
+        }
+
+        logoCtx.fillStyle = px.color;
+        logoCtx.fillRect(Math.round(px.x), Math.round(px.y), px.size, px.size);
+      }
+
+      requestAnimationFrame(renderLogoPixels);
+    }
+
+    logoCanvas.addEventListener("mousemove", (e) => {
+      const r = logoCanvas.getBoundingClientRect();
+      logoPointer.x = e.clientX - r.left;
+      logoPointer.y = e.clientY - r.top;
+      logoPointer.active = true;
+    });
+
+    logoCanvas.addEventListener("mouseleave", () => {
+      logoPointer.active = false;
+    });
+
+    logoCanvas.addEventListener("click", (e) => {
+      const r = logoCanvas.getBoundingClientRect();
+      const cx = e.clientX - r.left;
+      const cy = e.clientY - r.top;
+      for (const px of logoPixels) {
+        const dx = px.x - cx;
+        const dy = px.y - cy;
+        const d = Math.hypot(dx, dy);
+        if (d < 85 && d > 0.1) {
+          px.vx += (dx / d) * 8.5;
+          px.vy += (dy / d) * 8.5;
+        }
+      }
+      audioEngine.playSfx("pixel");
+    });
+
+    document.getElementById("btn-scatter-logo").addEventListener("click", () => {
+      scatterLogoPixels(13);
+      audioEngine.playSfx("pixel");
+    });
+
+    /* =========================================================================
+       SECTION RENDERER (REAL INTERACTIVE CONTENT FOR EVERY MENU ITEM)
+       ========================================================================= */
+    const projectionPanel = document.getElementById("holo-projection-panel");
+    const projectionTitle = document.getElementById("projection-title");
+    const projectionCode = document.getElementById("projection-code");
+    const briefNodesContainer = document.getElementById("holo-brief-nodes");
+    const expandedShell = document.getElementById("expanded-content-shell");
+    const stageEl = document.getElementById("drifter-stage");
+    const activeIndicator = document.getElementById("active-section-indicator");
+
+    function renderSectionContent(sectionKey) {
+      const sec = DRIFTER_DATA.sections[sectionKey] || DRIFTER_DATA.sections.home;
+      projectionTitle.textContent = sec.title;
+      projectionCode.textContent = sec.code;
+      activeIndicator.textContent = sec.enTag;
+
+      // Render condensed holographic preview nodes
+      briefNodesContainer.innerHTML = "";
+      for (const node of sec.briefNodes) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "holo-node-btn" + (appState.selectedBriefId === node.id ? " selected" : "");
+        btn.innerHTML = `<span class="node-kicker">${node.kicker}</span><span class="node-title">${node.label}</span>`;
+        btn.addEventListener("click", () => {
+          appState.selectedBriefId = node.id;
+          appState.isExpanded = true;
+          expandedShell.classList.add("is-expanded");
+          document.getElementById("btn-toggle-expand").setAttribute("aria-expanded", "true");
+          audioEngine.playSfx("confirm");
+          if (sectionKey === "portfolio" && ["all", "3d", "audio", "world"].includes(node.id)) {
+            appState.portfolioFilter = node.id;
+          }
+          renderSectionContent(sectionKey);
+        });
+        briefNodesContainer.appendChild(btn);
+      }
+
+      // Render detailed content per section
+      if (sectionKey === "home") {
+        expandedShell.innerHTML = `
+          <div class="info-banner">
+            <h3>${sec.introTitle}</h3>
+            <p>${sec.introBody}</p>
+          </div>
+          <div class="cards-grid">
+            ${sec.highlights.map(h => `
+              <article class="holo-card">
+                <span class="holo-card-badge">${h.badge}</span>
+                <h4>${h.title}</h4>
+                <p>${h.desc}</p>
+                <button type="button" class="mini-btn" data-jump-section="${h.targetSection}">${h.actionLabel}</button>
+              </article>
+            `).join("")}
+          </div>
+        `;
+        expandedShell.querySelectorAll("[data-jump-section]").forEach(b => {
+          b.addEventListener("click", () => selectSection(b.dataset.jumpSection));
+        });
+      } else if (sectionKey === "portfolio") {
+        const filtered = sec.projects.filter(p => {
+          const matchesCat = appState.portfolioFilter === "all" || p.category === appState.portfolioFilter;
+          const q = appState.portfolioSearch.trim().toLowerCase();
+          const matchesQuery = !q || p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+          return matchesCat && matchesQuery;
+        });
+
+        expandedShell.innerHTML = `
+          <div class="filter-toolbar">
+            <input type="search" class="holo-search-input" id="portfolio-search" placeholder="ابحث في المشاريع..." value="${appState.portfolioSearch}" />
+            <button type="button" class="filter-pill ${appState.portfolioFilter === "all" ? "active" : ""}" data-filter="all">الكل</button>
+            <button type="button" class="filter-pill ${appState.portfolioFilter === "3d" ? "active" : ""}" data-filter="3d">واجهات 3D</button>
+            <button type="button" class="filter-pill ${appState.portfolioFilter === "audio" ? "active" : ""}" data-filter="audio">صوت وسينث</button>
+            <button type="button" class="filter-pill ${appState.portfolioFilter === "world" ? "active" : ""}" data-filter="world">عوالم تفاعلية</button>
+          </div>
+          <div class="cards-grid">
+            ${filtered.length ? filtered.map(p => `
+              <article class="holo-card">
+                <span class="holo-card-badge">${p.catLabel}</span>
+                <h4>${p.title}</h4>
+                <p>${p.desc}</p>
+                <button type="button" class="mini-btn portfolio-inspect-btn" data-proj="${p.title}">معاينة المخطط</button>
+              </article>
+            `).join("") : `<p style="color:var(--text-muted)">لا توجد مشاريع مطابقة للبحث الحالي.</p>`}
+          </div>
+        `;
+
+        const searchInput = document.getElementById("portfolio-search");
+        searchInput.addEventListener("input", (e) => {
+          appState.portfolioSearch = e.target.value;
+          renderSectionContent("portfolio");
+          const reInput = document.getElementById("portfolio-search");
+          if (reInput) {
+            reInput.focus();
+            reInput.setSelectionRange(reInput.value.length, reInput.value.length);
+          }
+        });
+
+        expandedShell.querySelectorAll("[data-filter]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            appState.portfolioFilter = btn.dataset.filter;
+            audioEngine.playSfx("confirm");
+            renderSectionContent("portfolio");
+          });
+        });
+
+        expandedShell.querySelectorAll(".portfolio-inspect-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            audioEngine.playSfx("confirm");
+            alert(`معاينة سريعة للمشروع: ${btn.dataset.proj}`);
+          });
+        });
+      } else if (sectionKey === "store") {
+        expandedShell.innerHTML = `
+          <div class="cards-grid">
+            ${sec.products.map(item => `
+              <article class="holo-card">
+                <span class="holo-card-badge">${item.badge}</span>
+                <h4>${item.name}</h4>
+                <p>${item.desc}</p>
+                <div class="card-footer-row">
+                  <span class="price-tag">${item.price}</span>
+                  <button type="button" class="mini-btn store-order-btn" data-item="${item.name}">إضافة إلى الحقيبة</button>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        `;
+        expandedShell.querySelectorAll(".store-order-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            audioEngine.playSfx("confirm");
+            btn.textContent = "تمت الإضافة ✓";
+          });
+        });
+      } else if (sectionKey === "tools") {
+        expandedShell.innerHTML = `
+          <div class="info-banner">
+            <h3>محاكي التردد والكثافة الهولوغرافية</h3>
+            <p>اضبط القيم أدناه لتجربة استجابة الفضاء البصري والموسيقي بشكل مباشر.</p>
+            <div class="studio-form-row" style="margin-top:12px;">
+              <label class="holo-node-btn" style="cursor:default;">
+                <span class="node-kicker">FREQUENCY // ${appState.simTemp} Hz</span>
+                <input type="range" id="sim-freq" min="60" max="240" value="${appState.simTemp}" style="width:100%; accent-color:#ff2a85;" />
+              </label>
+              <label class="holo-node-btn" style="cursor:default;">
+                <span class="node-kicker">PIXEL SCATTER // ${appState.simDensity}%</span>
+                <input type="range" id="sim-dens" min="10" max="100" value="${appState.simDensity}" style="width:100%; accent-color:#22d3ee;" />
+              </label>
+            </div>
+            <button type="button" class="mini-btn" id="btn-apply-sim">تطبيق النبضة على الشعار</button>
+          </div>
+        `;
+        document.getElementById("sim-freq").addEventListener("input", (e) => {
+          appState.simTemp = Number(e.target.value);
+          audioEngine.modulateForSection(Math.floor(appState.simTemp / 40));
+        });
+        document.getElementById("sim-dens").addEventListener("input", (e) => {
+          appState.simDensity = Number(e.target.value);
+        });
+        document.getElementById("btn-apply-sim").addEventListener("click", () => {
+          scatterLogoPixels(Math.max(4, Math.round(appState.simDensity / 7)));
+          audioEngine.playSfx("pixel");
+        });
+      } else if (sectionKey === "memberships") {
+        expandedShell.innerHTML = `
+          <div class="cards-grid">
+            ${sec.tiers.map(t => `
+              <article class="holo-card">
+                <span class="holo-card-badge">${t.badge}</span>
+                <h4>${t.name}</h4>
+                <p>${t.desc}</p>
+                <div class="card-footer-row">
+                  <span class="price-tag">${t.price}</span>
+                  <button type="button" class="mini-btn tier-select-btn" data-tier="${t.name}">اختيار الخطة</button>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        `;
+        expandedShell.querySelectorAll(".tier-select-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            audioEngine.playSfx("confirm");
+            btn.textContent = "الخطة محددة ✓";
+          });
+        });
+      } else if (sectionKey === "studio") {
+        expandedShell.innerHTML = `
+          <div class="info-banner">
+            <h3>إضافة مشروع جديد إلى Creator Studio</h3>
+            <div class="studio-form-row" style="margin-top:10px;">
+              <input type="text" id="new-proj-name" class="holo-search-input" placeholder="اسم المشروع الجديد..." />
+              <select id="new-proj-track" class="holo-search-input">
+                <option value="3D & Hologram">3D & Hologram</option>
+                <option value="Ambient Synth">Ambient Synth</option>
+                <option value="Interactive UI">Interactive UI</option>
+              </select>
+              <button type="button" class="action-chip" id="btn-add-proj">إضافة المشروع</button>
+            </div>
+          </div>
+          <div class="cards-grid">
+            ${appState.studioProjects.map(sp => `
+              <article class="holo-card">
+                <span class="holo-card-badge">${sp.track}</span>
+                <h4>${sp.name}</h4>
+                <span class="studio-status-pill">${sp.status}</span>
+                <div class="card-footer-row">
+                  <button type="button" class="mini-btn cycle-status-btn" data-id="${sp.id}">تبديل الحالة</button>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        `;
+
+        document.getElementById("btn-add-proj").addEventListener("click", () => {
+          const input = document.getElementById("new-proj-name");
+          const trackSel = document.getElementById("new-proj-track");
+          const val = (input.value || "").trim();
+          if (!val) return;
+          appState.studioProjects.unshift({
+            id: "st-" + Date.now(),
+            name: val,
+            track: trackSel.value,
+            status: "قيد التطوير"
+          });
+          audioEngine.playSfx("confirm");
+          renderSectionContent("studio");
+        });
+
+        expandedShell.querySelectorAll(".cycle-status-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const cycle = ["قيد التطوير", "مراجعة نهائية", "جاهز للنشر"];
+            const target = appState.studioProjects.find(x => x.id === btn.dataset.id);
+            if (target) {
+              const idx = cycle.indexOf(target.status);
+              target.status = cycle[(idx + 1) % cycle.length];
+              audioEngine.playSfx("confirm");
+              renderSectionContent("studio");
+            }
+          });
+        });
+      }
+    }
+
+    function selectSection(sectionKey) {
+      const keys = Object.keys(DRIFTER_DATA.sections);
+      const secIdx = Math.max(0, keys.indexOf(sectionKey));
+      appState.currentSection = sectionKey;
+      appState.isPanelOpen = true;
+      appState.isExpanded = true;
+      appState.selectedBriefId = null;
+
+      document.querySelectorAll(".pink-menu-btn").forEach(btn => {
+        btn.classList.toggle("is-active", btn.dataset.section === sectionKey);
+      });
+
+      stageEl.classList.add("has-active-projection");
+      projectionPanel.style.display = "block";
+      projectionPanel.style.animation = "none";
+      void projectionPanel.offsetWidth;
+      projectionPanel.style.animation = "holoMaterialize 0.46s var(--transition-smooth) both";
+
+      expandedShell.classList.add("is-expanded");
+      document.getElementById("btn-toggle-expand").setAttribute("aria-expanded", "true");
+
+      audioEngine.playSfx("menu");
+      audioEngine.playSfx("slide");
+      setTimeout(() => audioEngine.playSfx("holoOpen"), 95);
+      audioEngine.modulateForSection(secIdx);
+      scatterLogoPixels(7);
+
+      renderSectionContent(sectionKey);
+    }
+
+    document.querySelectorAll(".pink-menu-btn").forEach(btn => {
+      btn.addEventListener("click", () => selectSection(btn.dataset.section));
+    });
+
+    document.getElementById("btn-toggle-expand").addEventListener("click", (e) => {
+      appState.isExpanded = !appState.isExpanded;
+      expandedShell.classList.toggle("is-expanded", appState.isExpanded);
+      e.currentTarget.setAttribute("aria-expanded", String(appState.isExpanded));
+      audioEngine.playSfx(appState.isExpanded ? "confirm" : "menu");
+    });
+
+    document.getElementById("btn-close-projection").addEventListener("click", () => {
+      appState.isPanelOpen = false;
+      projectionPanel.style.display = "none";
+      stageEl.classList.remove("has-active-projection");
+      audioEngine.playSfx("close");
+    });
+
+    /* =========================================================================
+       3D PHONE POINTER TILT & DESKTOP CUSTOM CURSOR
+       ========================================================================= */
+    const phoneRig = document.getElementById("phone-rig");
+    const cursorDot = document.getElementById("cursor-dot");
+    const cursorRing = document.getElementById("cursor-ring");
+    const cursorLayer = document.getElementById("custom-cursor");
+
+    document.addEventListener("mousemove", (e) => {
+      pointerNorm.x = e.clientX / Math.max(1, window.innerWidth);
+      pointerNorm.y = e.clientY / Math.max(1, window.innerHeight);
+
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !appState.mutedAll) {
+        cursorDot.style.left = `${e.clientX}px`;
+        cursorDot.style.top = `${e.clientY}px`;
+        cursorRing.style.left = `${e.clientX}px`;
+        cursorRing.style.top = `${e.clientY}px`;
+      }
+
+      if (!appState.reducedMotion && window.innerWidth > 900) {
+        const tiltY = (pointerNorm.x - 0.5) * 16 + (stageEl.classList.contains("has-active-projection") ? 12 : -5);
+        const tiltX = (0.5 - pointerNorm.y) * 10 + 3;
+        phoneRig.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+        phoneRig.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+      }
+    });
+
+    document.addEventListener("mouseover", (e) => {
+      if (e.target.closest("button, a, input, select")) {
+        cursorRing.classList.add("is-hovering");
+      }
+    });
+
+    document.addEventListener("mouseout", (e) => {
+      if (e.target.closest("button, a, input, select")) {
+        cursorRing.classList.remove("is-hovering");
+      }
+    });
+
+    document.addEventListener("mousedown", (e) => {
+      cursorRing.classList.add("is-clicking");
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        const rip = document.createElement("div");
+        rip.className = "cursor-ripple";
+        rip.style.left = `${e.clientX}px`;
+        rip.style.top = `${e.clientY}px`;
+        cursorLayer.appendChild(rip);
+        setTimeout(() => rip.remove(), 500);
+      }
+      if (!e.target.closest(".pink-menu-btn, .sys-btn, .action-chip, .mini-btn, .filter-pill, .holo-node-btn, #pixel-logo-canvas")) {
+        audioEngine.playSfx("click");
+      }
+    });
+
+    document.addEventListener("mouseup", () => {
+      cursorRing.classList.remove("is-clicking");
+    });
+
+    /* =========================================================================
+       TOP BAR CONTROLS (MUSIC, VOLUME, SFX, MUTE ALL, REDUCED MOTION)
+       ========================================================================= */
+    const btnMusic = document.getElementById("btn-toggle-music");
+    const musicIcon = document.getElementById("music-icon");
+    const musicLabel = document.getElementById("music-label");
+    const volSlider = document.getElementById("music-volume");
+    const btnSfx = document.getElementById("btn-toggle-sfx");
+    const btnMuteAll = document.getElementById("btn-mute-all");
+    const btnMotion = document.getElementById("btn-toggle-motion");
+
+    btnMusic.addEventListener("click", () => {
+      appState.musicPlaying = !appState.musicPlaying;
+      btnMusic.classList.toggle("active", appState.musicPlaying);
+      btnMusic.setAttribute("aria-pressed", String(appState.musicPlaying));
+      if (appState.musicPlaying) {
+        musicIcon.textContent = "❚❚";
+        musicLabel.textContent = "إيقاف الموسيقى";
+        audioEngine.startMusic(0);
+      } else {
+        musicIcon.textContent = "▶";
+        musicLabel.textContent = "تشغيل الموسيقى";
+        audioEngine.stopMusic();
+      }
+      audioEngine.playSfx("click");
+    });
+
+    volSlider.addEventListener("input", (e) => {
+      appState.musicVolume = Number(e.target.value) / 100;
+      audioEngine.syncGains();
+    });
+
+    btnSfx.addEventListener("click", () => {
+      appState.sfxEnabled = !appState.sfxEnabled;
+      btnSfx.classList.toggle("active", appState.sfxEnabled);
+      btnSfx.setAttribute("aria-pressed", String(appState.sfxEnabled));
+      btnSfx.innerHTML = `<span>المؤثرات الصوتية: ${appState.sfxEnabled ? "مفعّلة" : "متوقفة"}</span>`;
+      audioEngine.syncGains();
+      if (appState.sfxEnabled) audioEngine.playSfx("confirm");
+    });
+
+    btnMuteAll.addEventListener("click", () => {
+      appState.mutedAll = !appState.mutedAll;
+      btnMuteAll.classList.toggle("active", appState.mutedAll);
+      btnMuteAll.setAttribute("aria-pressed", String(appState.mutedAll));
+      btnMuteAll.innerHTML = `<span>${appState.mutedAll ? "إلغاء الكتم" : "كتم الكل"}</span>`;
+      audioEngine.syncGains();
+    });
+
+    btnMotion.addEventListener("click", () => {
+      appState.reducedMotion = !appState.reducedMotion;
+      document.body.classList.toggle("reduced-motion", appState.reducedMotion);
+      btnMotion.classList.toggle("active", appState.reducedMotion);
+      btnMotion.setAttribute("aria-pressed", String(appState.reducedMotion));
+      audioEngine.playSfx("click");
+    });
+
+    /* =========================================================================
+       INITIALIZATION
+       ========================================================================= */
+    window.addEventListener("resize", () => {
+      resizeAmbient();
+      buildLogoPixels();
+    });
+
+    resizeAmbient();
+    buildLogoPixels();
+    renderSectionContent("home");
+    requestAnimationFrame(renderAmbient);
+    requestAnimationFrame(renderLogoPixels);
+  </script>
+</body>
+</html>
